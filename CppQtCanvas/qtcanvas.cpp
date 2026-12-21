@@ -31,7 +31,7 @@ ribi::QtCanvas::QtCanvas(const boost::shared_ptr<ribi::Canvas> canvas)
     m_active_canvas{nullptr},
     m_image{},
     m_image_canvas{},
-    m_smart_canvas{canvas},
+    m_smart_canvas{},
     m_text_canvas{}
 {
   assert(canvas);
@@ -102,7 +102,7 @@ void ribi::QtCanvas::SetCanvas(const boost::shared_ptr<Canvas> canvas)
   //Set minimum size
   {
     std::vector<std::string> text;
-    for (std::string line: m_active_canvas->ToStrings()) { text.push_back(line); }
+    for (std::string line: m_smart_canvas->ToStrings()) { text.push_back(line); }
     DotMatrixText t(text,1);
     setMinimumSize(
       t.GetMatrixHeight(),

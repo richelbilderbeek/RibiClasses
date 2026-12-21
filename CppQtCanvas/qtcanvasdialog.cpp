@@ -11,7 +11,8 @@
 
 
 ribi::QtCanvasDialog::QtCanvasDialog(QtCanvas * const qtcanvas)
-  : m_qtcanvas(qtcanvas)
+  : m_qtcanvas(qtcanvas),
+    m_connection_on_destroy{}
 {
   assert(!layout());
   QLayout * const my_layout = new QVBoxLayout;
@@ -26,7 +27,7 @@ ribi::QtCanvasDialog::QtCanvasDialog(QtCanvas * const qtcanvas)
 
   setStyleSheet("QDialog { background-color: rgb(0, 0, 0); }");
 
-  m_qtcanvas->m_signal_on_destroy.connect(boost::bind(
+  m_connection_on_destroy = m_qtcanvas->m_signal_on_destroy.connect(boost::bind(
     &ribi::QtCanvasDialog::OnQtCanvasDestroy,this)
   );
 
@@ -34,7 +35,9 @@ ribi::QtCanvasDialog::QtCanvasDialog(QtCanvas * const qtcanvas)
 
 ribi::QtCanvasDialog::~QtCanvasDialog() noexcept
 {
-
+  //The QtCanvas is destroyed after this dialog, as it is a child widget,
+  //so it must not call this dialog anymore
+  m_connection_on_destroy.disconnect();
 }
 
 void ribi::QtCanvasDialog::keyPressEvent(QKeyEvent* event)

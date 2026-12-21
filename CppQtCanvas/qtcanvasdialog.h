@@ -9,6 +9,7 @@
 #include <boost/make_shared.hpp>
 #include <boost/scoped_ptr.hpp>
 #include <boost/shared_ptr.hpp>
+#include <boost/signals2.hpp>
 
 #include "qthideandshowdialog.h"
 
@@ -42,6 +43,10 @@ public:
   friend class boost::detail::sp_ms_deleter<const QtCanvasDialog>;
 
   QtCanvas * const m_qtcanvas;
+
+  ///The connection to the QtCanvas its signal that it is destroyed,
+  ///which must be disconnected when this dialog is destroyed
+  boost::signals2::connection m_connection_on_destroy;
 
   void OnQtCanvasDestroy();
 };
