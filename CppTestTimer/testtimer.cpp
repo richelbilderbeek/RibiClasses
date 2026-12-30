@@ -1,10 +1,9 @@
 #include "testtimer.h"
 
 #include <cassert>
+#include <chrono>
 #include <sstream>
 #include <iostream>
-
-#include <boost/timer/timer.hpp>
 
 namespace ribi {
 
@@ -27,7 +26,7 @@ struct TestTimerImpl
     : m_file_name{file_name},
       m_function_name{function_name},
       m_max_time_sec{max_time_sec},
-      m_timer{}
+      m_start{std::chrono::system_clock::now()}
   {
     assert(m_file_name.find('\n') == std::string::npos);
     assert(m_file_name.find('\r') == std::string::npos);
@@ -53,8 +52,8 @@ struct TestTimerImpl
   const std::string m_function_name;
   ///Maximum allowed time for a test
   const double m_max_time_sec;
-  ///Timer to measure the duration of a test
-  boost::timer::auto_cpu_timer m_timer;
+  ///Use wall time to include waits for child processes
+  const std::chrono::system_clock::time_point m_start;
   ///The number of tests started
   static int m_n_tests;
 };
@@ -109,7 +108,9 @@ ribi::TestTimer::TestTimer(
 ribi::TestTimer::~TestTimer() noexcept
 {
   #ifdef REALLY_KEEP_TESTTIMER_OUTPUT_BEFORE_IT_IS_OBSOLETED
-  const double elapsed_secs = m_impl->m_timer.elapsed();
+  const double elapsed_secs = std::chrono::duration<double>(
+    std::chrono::system_clock::now() - m_impl->m_start
+  ).count();
   if (elapsed_secs > m_impl->m_max_time_sec)
   {
     std::clog
