@@ -133,7 +133,6 @@ void ribi::QtCanvas::SetImageCanvas(const ImageCanvas& canvas)
     );
   }
 
-  m_active_canvas = m_smart_canvas.get();
   ShowCanvas(m_active_canvas);
 }
 
@@ -156,7 +155,6 @@ void ribi::QtCanvas::SetTextCanvas(const TextCanvas& canvas)
     );
   }
 
-  m_active_canvas = m_smart_canvas.get();
   ShowCanvas(m_active_canvas);
 }
 
