@@ -91,95 +91,21 @@ void ribi::QtLedDialog::OnIntensityChanged(Led * const led) noexcept
 
 void ribi::QtLedDialog::SetLed(const Led& led) noexcept
 {
-  const bool verbose{false};
-
   if (m_led == led)
   {
     return;
   }
-  if (verbose)
-  {
-    std::stringstream s;
-    s << "Setting led '" << led << "'\n";
-  }
+  //Changing the value of a box changes m_led and emits on_led_changed
+  ui->box_intensity->setValue(led.GetIntensity());
+  ui->box_red->setValue(led.GetRed());
+  ui->box_green->setValue(led.GetGreen());
+  ui->box_blue->setValue(led.GetBlue());
 
-  const auto blue_after      = led.GetBlue();
-  const auto green_after     = led.GetGreen();
-  const auto intensity_after = led.GetIntensity();
-  const auto red_after       = led.GetRed();
-
-
-  bool blue_changed  = true;
-  bool green_changed  = true;
-  bool intensity_changed = true;
-  bool red_changed = true;
-
-  {
-    const auto blue_before  = m_led.GetBlue();
-    const auto green_before  = m_led.GetGreen();
-    const auto intensity_before = m_led.GetIntensity();
-    const auto red_before = m_led.GetRed();
-
-    blue_changed  = blue_before != blue_after;
-    green_changed  = green_before != green_after;
-    intensity_changed = intensity_before != intensity_after;
-    red_changed = red_before != red_after;
-
-    if (verbose)
-    {
-      if (blue_changed)
-      {
-        std::stringstream s;
-        s
-          << "Blue will change from "
-          << blue_before
-          << " to "
-          << blue_after
-          << '\n'
-        ;
-        TRACE(s.str());
-        ui->box_blue->setValue(blue_after);
-      }
-      if (green_changed)
-      {
-        std::stringstream s;
-        s << "Green will change from " << green_before
-          << " to " << green_after << '\n';
-        TRACE(s.str());
-        ui->box_green->setValue(green_after);
-      }
-      if (intensity_changed)
-      {
-        std::stringstream s;
-        s << "Intensity will change from " << intensity_before
-          << " to " << intensity_after << '\n';
-        TRACE(s.str());
-        ui->box_intensity->setValue(intensity_after);
-      }
-      if (red_changed)
-      {
-        std::stringstream s;
-        s << "Red will change from " << red_before
-          << " to " << red_after << '\n';
-        TRACE(s.str());
-        ui->box_red->setValue(red_after);
-      }
-    }
-
-  }
-
-  //Replace m_led by the new one
+  //The intensity box rounds its value, hence use the exact value here
   m_led = led;
-
-  assert(m_led.GetBlue() == blue_after );
-  assert(m_led.GetGreen()  == green_after );
-  assert(m_led.GetIntensity() == intensity_after);
-  assert(m_led.GetRed() == red_after);
-
+  emit on_led_changed(m_led);
   assert(led == m_led);
 }
-
-
 
 #ifndef NDEBUG
 void ribi::QtLedDialog::Test() noexcept
